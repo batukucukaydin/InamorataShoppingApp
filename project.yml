@@ -1,0 +1,98 @@
+name: Inamorata
+options:
+  bundleIdPrefix: com.batukucukaydin
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    MARKETING_VERSION: "2.0"
+    CURRENT_PROJECT_VERSION: "2"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+targets:
+  Inamorata:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Inamorata
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.batukucukaydin.inamorata
+        PRODUCT_NAME: Inamorata
+    info:
+      path: Inamorata/Support/Info.plist
+      properties:
+        CFBundleDisplayName: Inamorata
+        CFBundleShortVersionString: "2.0"
+        CFBundleVersion: "2"
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIUserInterfaceStyle: Dark
+        NSCameraUsageDescription: "Ürünleri artırılmış gerçeklikle evinize yerleştirmek için kameraya erişim gerekiyor."
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.shopping
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+
+  InamorataTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: InamorataTests
+    dependencies:
+      - target: Inamorata
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.batukucukaydin.inamorata.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  InamorataUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: InamorataUITests
+    dependencies:
+      - target: Inamorata
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.batukucukaydin.inamorata.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Inamorata
+
+schemes:
+  Inamorata:
+    build:
+      targets:
+        Inamorata: all
+        InamorataTests: [test]
+        InamorataUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - InamorataTests
+        - InamorataUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
