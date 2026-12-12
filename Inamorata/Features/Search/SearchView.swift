@@ -7,6 +7,8 @@ struct SearchView: View {
     @State private var debouncedQuery = ""
     @State private var category: ProductCategory?
     @State private var sort: SortOption = .featured
+    @State private var filter = ProductFilter()
+    @State private var showFilters = false
 
     private enum SortOption: String, CaseIterable, Identifiable {
         case featured = "Önerilen"
@@ -17,7 +19,7 @@ struct SearchView: View {
         var id: String { rawValue }
     }
 
-    private let popularSearches = ["Palto", "Parfüm", "Kulaklık", "Sandalye", "Saat"]
+    private let popularSearches = ["Bomber", "Parfüm", "Kulaklık", "Sandalye", "Saat"]
 
     var body: some View {
         NavigationStack {
@@ -46,6 +48,13 @@ struct SearchView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .withProductDestination()
+            .sheet(isPresented: $showFilters) {
+                FilterSheet(
+                    filter: $filter,
+                    availableSizes: availableSizes,
+                    resultCount: { products(matching: $0).count }
+                )
+            }
         }
         .task(id: query) {
             try? await Task.sleep(for: .milliseconds(200))
@@ -128,13 +137,47 @@ struct SearchView: View {
     }
 
     private var resultsHeader: some View {
-        HStack {
+        HStack(spacing: 8) {
             Text("\(results.count) PARÇA")
                 .font(.overline(8))
                 .tracking(1.8)
                 .foregroundStyle(Theme.textTertiary)
 
             Spacer()
+
+            Button {
+                showFilters = true
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "slider.horizontal.3")
+                        .font(.system(size: 10, weight: .semibold))
+
+                    Text("Filtre")
+                        .font(.sans(11, weight: .medium))
+
+                    if filter.isActive {
+                        Text("\(filter.activeCount)")
+                            .font(.system(size: 8, weight: .bold))
+                            .foregroundStyle(Theme.backgroundDeep)
+                            .frame(width: 15, height: 15)
+                            .background(Circle().fill(Theme.champagne))
+                    }
+                }
+                .foregroundStyle(filter.isActive ? Theme.backgroundDeep : Theme.textSecondary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background {
+                    Capsule()
+                        .fill(filter.isActive ? Theme.champagne : Theme.surface)
+                        .overlay {
+                            if !filter.isActive {
+                                Capsule().stroke(Theme.hairline, lineWidth: 1)
+                            }
+                        }
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("filterButton")
 
             Menu {
                 Picker("Sırala", selection: $sort) {
@@ -176,6 +219,7 @@ struct SearchView: View {
                         debouncedQuery = ""
                         category = nil
                         sort = .featured
+                        filter.clear()
                     }
                 }
             )
@@ -198,7 +242,22 @@ struct SearchView: View {
 
     // MARK: - Veri
 
+    private var availableSizes: [String] {
+        let present = Set(app.products.flatMap(\.sizes))
+        let preferred = [
+            "XS", "S", "M", "L", "XL",
+            "39", "40", "41", "42", "43", "44",
+            "50 ml", "100 ml"
+        ]
+
+        return preferred.filter { present.contains($0) }
+    }
+
     private var results: [Product] {
+        products(matching: filter)
+    }
+
+    private func products(matching filter: ProductFilter) -> [Product] {
         var items = app.products
 
         if let category {
@@ -217,6 +276,8 @@ struct SearchView: View {
                 return haystack.localizedCaseInsensitiveContains(term)
             }
         }
+
+        items = items.filter { filter.matches($0) }
 
         switch sort {
         case .featured:

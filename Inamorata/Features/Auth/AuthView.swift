@@ -63,7 +63,10 @@ struct AuthView: View {
 
     private var header: some View {
         VStack(spacing: 18) {
-            Wordmark(height: 30)
+            HStack(spacing: 12) {
+                BrandMark(size: 42)
+                Wordmark(height: 22)
+            }
 
             VStack(spacing: 12) {
                 OverlineLabel(text: "Atelier Inamorata")

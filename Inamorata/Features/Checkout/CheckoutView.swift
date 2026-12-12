@@ -106,6 +106,7 @@ struct CheckoutView: View {
                     model: model,
                     lines: app.cart.lines,
                     itemCount: app.cart.itemCount,
+                    discount: app.cart.discount,
                     total: app.cart.total,
                     onClose: { dismiss() },
                     onSubmit: submit
@@ -146,6 +147,7 @@ private struct CheckoutForm: View {
     @Bindable var model: CheckoutViewModel
     let lines: [CartLine]
     let itemCount: Int
+    let discount: Int
     let total: Int
     let onClose: () -> Void
     let onSubmit: () -> Void
@@ -373,6 +375,18 @@ private struct CheckoutForm: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
+                if discount > 0 {
+                    HStack {
+                        Text("İndirim")
+                            .font(.sans(12))
+                            .foregroundStyle(Theme.success)
+                        Spacer()
+                        Text("−\(Formatters.price(discount))")
+                            .font(.sans(12, weight: .medium))
+                            .foregroundStyle(Theme.success)
+                    }
+                }
+
                 Hairline()
 
                 HStack {
@@ -537,6 +551,14 @@ struct OrderSuccessView: View {
                         VStack(spacing: 12) {
                             successRow(title: "Ürünler", value: "\(order.itemCount) parça")
                             successRow(title: "Ara toplam", value: Formatters.price(order.subtotal))
+
+                            if order.discount > 0 {
+                                successRow(
+                                    title: order.promoCode.map { "İndirim (\($0))" } ?? "İndirim",
+                                    value: "−\(Formatters.price(order.discount))"
+                                )
+                            }
+
                             successRow(
                                 title: "Kargo",
                                 value: order.shipping == 0 ? "Ücretsiz" : Formatters.price(order.shipping)

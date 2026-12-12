@@ -27,7 +27,11 @@ struct OrdersView: View {
                     ScrollView {
                         VStack(spacing: 14) {
                             ForEach(app.orders.orders) { order in
-                                OrderCard(order: order)
+                                NavigationLink(value: order) {
+                                    OrderCard(order: order)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("orderCard")
                             }
                         }
                         .padding(.horizontal, Theme.Space.page)
@@ -36,6 +40,9 @@ struct OrdersView: View {
                     .scrollIndicators(.hidden)
                 }
             }
+        }
+        .navigationDestination(for: Order.self) { order in
+            OrderDetailView(order: order)
         }
         .toolbar(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
@@ -69,6 +76,18 @@ struct OrdersView: View {
 private struct OrderCard: View {
     let order: Order
 
+    private var status: OrderStatus {
+        order.status()
+    }
+
+    private var statusTint: Color {
+        switch status {
+        case .preparing: return Theme.violetBright
+        case .shipped: return Theme.champagne
+        case .delivered: return Theme.success
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
@@ -78,13 +97,13 @@ private struct OrderCard: View {
 
                 Spacer()
 
-                Text("HAZIRLANIYOR")
+                Text(status.title.uppercasedTR)
                     .font(.overline(7))
                     .tracking(1.2)
-                    .foregroundStyle(Theme.violetBright)
+                    .foregroundStyle(statusTint)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 4)
-                    .background(Capsule().fill(Theme.violet.opacity(0.2)))
+                    .background(Capsule().fill(statusTint.opacity(0.16)))
             }
 
             HStack(spacing: 6) {

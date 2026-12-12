@@ -9,10 +9,24 @@ struct ProductDetailView: View {
     @State private var selectedSize: String?
     @State private var quantity = 1
     @State private var showAR = false
+    @State private var showSizeGuide = false
+    @State private var showReviewSheet = false
     @State private var currentPage = 0
 
     private var isFavorite: Bool {
         app.wishlist.contains(product.id)
+    }
+
+    private var reviewSummary: ReviewSummary {
+        app.reviews.summary(for: product.id)
+    }
+
+    private var productReviews: [ProductReview] {
+        app.reviews.reviews(for: product.id)
+    }
+
+    private var shareText: String {
+        "\(product.name) — \(product.subtitle)\nInamorata Atelier"
     }
 
     var body: some View {
@@ -36,6 +50,8 @@ struct ProductDetailView: View {
                         descriptionSection
                         arSection
                         highlightsSection
+                        reviewsSection
+                        RelatedProductsRail(product: product)
                         deliveryCard
                     }
                     .padding(.horizontal, Theme.Space.page)
@@ -47,7 +63,21 @@ struct ProductDetailView: View {
             .ignoresSafeArea(edges: .top)
         }
         .overlay(alignment: .top) {
-            topBar
+            ZStack(alignment: .top) {
+                LinearGradient(
+                    stops: [
+                        .init(color: Theme.background.opacity(0.96), location: 0),
+                        .init(color: Theme.background.opacity(0.78), location: 0.45),
+                        .init(color: .clear, location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: 220)
+                .allowsHitTesting(false)
+
+                topBar
+            }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             bottomBar
@@ -58,10 +88,18 @@ struct ProductDetailView: View {
         .fullScreenCover(isPresented: $showAR) {
             ARStageView(product: product)
         }
+        .sheet(isPresented: $showSizeGuide) {
+            SizeGuideSheet(product: product)
+        }
+        .sheet(isPresented: $showReviewSheet) {
+            ReviewSheet(product: product)
+        }
         .onAppear {
             if selectedSize == nil {
                 selectedSize = product.sizes.first
             }
+
+            app.markViewed(product)
         }
         .sensoryFeedback(.success, trigger: app.cart.itemCount) { oldValue, newValue in
             newValue > oldValue
@@ -120,8 +158,22 @@ struct ProductDetailView: View {
 
             Spacer()
 
-            FavoriteButton(isFavorite: isFavorite, size: 42) {
-                app.toggleWishlist(product)
+            HStack(spacing: 10) {
+                ShareLink(item: shareText) {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.textPrimary)
+                        .frame(width: 42, height: 42)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .overlay {
+                            Circle().stroke(Color.white.opacity(0.12), lineWidth: 1)
+                        }
+                }
+                .accessibilityLabel("Ürünü paylaş")
+
+                FavoriteButton(isFavorite: isFavorite, size: 42) {
+                    app.toggleWishlist(product)
+                }
             }
         }
         .padding(.horizontal, Theme.Space.page)
@@ -153,6 +205,21 @@ struct ProductDetailView: View {
             Text(product.subtitle)
                 .font(.sans(13))
                 .foregroundStyle(Theme.textSecondary)
+
+            if reviewSummary.count > 0 {
+                HStack(spacing: 7) {
+                    RatingStars(rating: reviewSummary.average, size: 10)
+
+                    Text(String(format: "%.1f", reviewSummary.average))
+                        .font(.sans(12, weight: .semibold))
+                        .foregroundStyle(Theme.textPrimary)
+
+                    Text("(\(reviewSummary.count) değerlendirme)")
+                        .font(.sans(10))
+                        .foregroundStyle(Theme.textTertiary)
+                }
+                .padding(.top, 2)
+            }
         }
     }
 
@@ -186,10 +253,19 @@ struct ProductDetailView: View {
 
                 Spacer()
 
-                Text("Beden rehberi")
+                Button {
+                    showSizeGuide = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Text("Beden rehberi")
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 8, weight: .semibold))
+                    }
                     .font(.sans(11))
                     .foregroundStyle(Theme.textTertiary)
                     .underline()
+                }
+                .buttonStyle(.plain)
             }
 
             HStack(spacing: 8) {
@@ -316,6 +392,73 @@ struct ProductDetailView: View {
                             .foregroundStyle(Theme.textSecondary)
                     }
                 }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var reviewsSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                OverlineLabel(text: "Değerlendirmeler")
+
+                Spacer()
+
+                Button {
+                    showReviewSheet = true
+                } label: {
+                    Text("Yorum Yaz")
+                        .font(.sans(11, weight: .semibold))
+                        .foregroundStyle(Theme.champagne)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background {
+                            Capsule().stroke(Theme.champagne.opacity(0.4), lineWidth: 1)
+                        }
+                }
+                .buttonStyle(.plain)
+            }
+
+            if reviewSummary.count > 0 {
+                SurfaceCard {
+                    HStack(spacing: 16) {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(String(format: "%.1f", reviewSummary.average))
+                                .font(.display(38, weight: .medium))
+                                .foregroundStyle(Theme.textPrimary)
+
+                            RatingStars(rating: reviewSummary.average, size: 11)
+                        }
+
+                        Spacer()
+
+                        VStack(alignment: .trailing, spacing: 3) {
+                            Text("\(reviewSummary.count)")
+                                .font(.sans(16, weight: .semibold))
+                                .foregroundStyle(Theme.champagne)
+                            Text("değerlendirme")
+                                .font(.sans(10))
+                                .foregroundStyle(Theme.textTertiary)
+                        }
+                    }
+                }
+
+                ForEach(Array(productReviews.prefix(2))) { review in
+                    ReviewRow(review: review)
+                }
+
+                if productReviews.count > 2 {
+                    Text("\(productReviews.count - 2) değerlendirme daha")
+                        .font(.sans(10))
+                        .foregroundStyle(Theme.textTertiary)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.top, 2)
+                }
+            } else {
+                Text("Bu ürün için henüz yorum yok. İlk yorumu siz yazın.")
+                    .font(.sans(12))
+                    .foregroundStyle(Theme.textSecondary)
+                    .padding(.vertical, 4)
             }
         }
     }

@@ -1,26 +1,37 @@
-# INAMORATA — v2.0
+<p align="center">
+  <img src="Inamorata/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="104" alt="Inamorata uygulama ikonu" />
+</p>
 
-> Karanlıkta parlayan bir gardırop. Küratörlü bir butik deneyimi, artırılmış gerçeklikle.
+<h1 align="center">INAMORATA</h1>
 
-Inamorata, 2024 bitirme projesinin sıfırdan yeniden yazılmış, tasarım odaklı 2. sürümü.
-Koyu editoryal bir görsel dil, çalışan bir alışveriş akışı ve SceneKit tabanlı bir AR
-vitrini içeriyor.
+<p align="center">
+  Karanlıkta parlayan bir gardırop.<br/>
+  Küratörlü bir butik deneyimi, artırılmış gerçeklikle.
+</p>
+
+> Inamorata, 2024 bitirme projesinin sıfırdan yeniden yazılmış 3. sürümü.
+> Koyu editoryal bir görsel dil, çalışan bir alışveriş akışı, değerlendirmeler,
+> indirim kodları, sipariş takibi ve SceneKit tabanlı bir AR vitrini içeriyor.
 
 ---
 
 ## Ekranlar
 
-| Atölye | Keşfet | Ürün | Sepet |
+| Atölye | Editoryal Koleksiyon | Ürün | Değerlendirmeler |
 | --- | --- | --- | --- |
-| ![](docs/screenshots/home.jpg) | ![](docs/screenshots/search.jpg) | ![](docs/screenshots/product.jpg) | ![](docs/screenshots/cart.jpg) |
+| ![](docs/screenshots/home.jpg) | ![](docs/screenshots/collection.jpg) | ![](docs/screenshots/product.jpg) | ![](docs/screenshots/reviews.jpg) |
 
-| Giriş | AR Vitrin | Ödeme | Sipariş |
+| Keşfet | Filtreler | Sepet | İndirim Kodu |
 | --- | --- | --- | --- |
-| ![](docs/screenshots/auth.jpg) | ![](docs/screenshots/ar.jpg) | ![](docs/screenshots/checkout.jpg) | ![](docs/screenshots/success.jpg) |
+| ![](docs/screenshots/search.jpg) | ![](docs/screenshots/filters.jpg) | ![](docs/screenshots/cart.jpg) | ![](docs/screenshots/cart-promo.jpg) |
 
-| Profil | Siparişler |
-| --- | --- |
-| ![](docs/screenshots/profile.jpg) | ![](docs/screenshots/orders.jpg) |
+| Ödeme | Sipariş Onayı | Siparişler | Sipariş Detayı |
+| --- | --- | --- | --- |
+| ![](docs/screenshots/checkout.jpg) | ![](docs/screenshots/success.jpg) | ![](docs/screenshots/orders.jpg) | ![](docs/screenshots/order-detail.jpg) |
+
+| Giriş | AR Vitrin | Profil | Açılış |
+| --- | --- | --- | --- |
+| ![](docs/screenshots/auth.jpg) | ![](docs/screenshots/ar.jpg) | ![](docs/screenshots/profile.jpg) | ![](docs/screenshots/splash.jpg) |
 
 > Ekran görüntüleri iPhone 17 Pro simülatöründe alınmıştır.
 
@@ -28,17 +39,45 @@ vitrini içeriyor.
 
 ## Özellikler
 
-- **Editoryal tasarım sistemi** — koyu obsidyen zemin, fildişi kartlar, şampanya vurgular,
-  serif başlıklar, koddan üretilen damask doku, skeleton yükleme ve haptik geri bildirim.
-- **Demo kimlik doğrulama** — kayıt, giriş ve misafir modu; şifreler SHA-256 + salt ile
-  yalnızca cihazda saklanır, oturum kalıcıdır.
-- **Katalog** — 12 küratörlü ürün, kategori filtreleri, canlı arama, sıralama.
-- **Sepet** — kalıcı sepet, beden bazlı birleştirme, adet yönetimi, ücretsiz kargo eşiği.
-- **Favoriler ve siparişler** — kalıcı favori listesi, sipariş geçmişi.
-- **Uçtan uca ödeme** — adres ve kart doğrulama, demo ödeme simülasyonu, sipariş onay ekranı.
-- **AR vitrin** — zemine yerleştirme, sürükleyerek döndürme, pinch ile ölçeklendirme;
-  simülatörde zarif bir önizleme. (Gerçek cihaz + kamera izni gerektirir.)
-- **Sıfır üçüncü parti bağımlılık** — yalnızca Apple framework'leri.
+### Marka & deneyim
+- Koddan çizilen **quatrefoil marka işareti**, serif/tracked **INAMORATA** wordmark'ı ve
+  yeniden üretilebilir script ile üretilmiş yeni uygulama ikonu.
+- Statik launch markı + animasyonlu **açılış ekranı** (mark, wordmark, çizgi animasyonu).
+- Koyu editoryal tasarım sistemi: obsidyen zemin, fildişi/şampanya vurgular, geniş harf
+  aralıklı etiketler, damask doku, iskelet yükleme, haptik geri bildirim.
+
+### Katalog & keşif
+- 12 küratörlü ürün; 3 **editoryal koleksiyon** (Kış Atölyesi, Gece Yarısı, Sakin Ev).
+- Kategori filtreleri, canlı arama, sıralama ve **detaylı filtre sayfası**
+  (fiyat aralığı, beden, sadece yeni gelenler).
+- **Son baktıklarınız** ve ürün detayında **ilgili parçalar**.
+
+### Ürün deneyimi
+- Sinematik galeri, beden seçimi, adet, sabit satın alma çubuğu.
+- **Puanlama ve yorumlar**: yıldız özeti, yorum listesi, yorum yazma sayfası.
+- **Beden rehberi** (giyim/ayakkabı/tek beden), paylaşım, favoriler.
+- **AR vitrin**: ürünü zemine yerleştirme, sürükle-döndür, pinch-ölçeklendirme;
+  simülatörde zarif önizleme, cihazda kamera deneyimi.
+
+### Sepet & ödeme
+- Kalıcı sepet, beden bazlı birleştirme, ücretsiz kargo eşiği ve ilerleme çubuğu.
+- **İndirim kodları**: `INAMORATA10` (%10), `ATELIER20` (%20) — kalıcı, doğrulanmış,
+  siparişe işlenen indirim.
+- Uçtan uca demo checkout: adres + kart doğrulama, ödeme simülasyonu, sipariş onayı.
+- Klavye açıkken gizlenen alt çubuk ve "Bitti" klavye çubuğu.
+
+### Sipariş sonrası
+- Sipariş geçmişi, **durum zaman çizelgesi** (Hazırlanıyor → Kargoda → Teslim Edildi),
+  adres/ödeme özeti ve **yeniden sipariş**.
+
+### Teknik
+- iOS 17+ SwiftUI, `@Observable` + environment enjeksiyonu, protokol tabanlı servisler.
+- **Actor tabanlı görsel boru hattı**: bellek içi önbellek, eşzamanlı istek tekilleştirme,
+  boyut küçültme, URLCache.
+- `UserDefaults` üzerinde Codable kalıcılık; oturum, sepet, favoriler, siparişler,
+  yorumlar, indirim kodu ve son görüntülenenler.
+- **Gizlilik manifesti** (`PrivacyInfo.xcprivacy`), kamera izni, GitHub Actions CI.
+- XcodeGen ile sürüm kontrolüne uygun proje; sıfır üçüncü parti bağımlılık.
 
 ---
 
@@ -48,27 +87,27 @@ vitrini içeriyor.
 - iOS 17.0+ hedefi
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`)
 
-`.xcodeproj` repoda hazır. Şema veya dosya yapısını değiştirirseniz yeniden üretin:
+`.xcodeproj` repoda hazır. Şema veya dosya yapısını değiştirirseniz:
 
 ```bash
 xcodegen generate
 open Inamorata.xcodeproj
 ```
 
-Ardından `Inamorata` şemasını seçip bir iPhone simülatöründe çalıştırın.
-Gerçek cihaz için Signing & Capabilities bölümünden takımınızı seçin.
+`Inamorata` şemasını seçip bir iPhone simülatöründe çalıştırın. Gerçek cihaz için
+Signing & Capabilities bölümünden takımınızı seçin.
 
 ### Demo kullanım
 
 - **Üye Ol** ile herhangi bir e-posta ve en az 6 karakterlik şifreyle hesap oluşturun.
 - Ya da **Misafir olarak devam et** seçeneğini kullanın.
+- Sepette `INAMORATA10` kodunu deneyerek %10 indirimi görebilirsiniz.
 - Tüm veriler cihazda (UserDefaults) tutulur; uygulamayı silmek verileri sıfırlar.
 
 ### AR notu
 
-AR, simülatörde desteklenmez; uygulama otomatik olarak önizleme moduna geçer.
-Gerçek cihazda ilk açılışta kamera izni istenir. `NSCameraUsageDescription`
-`project.yml` içinde tanımlıdır.
+AR simülatörde desteklenmez; uygulama otomatik olarak önizleme moduna geçer.
+Gerçek cihazda ilk açılışta kamera izni istenir.
 
 ---
 
@@ -76,36 +115,31 @@ Gerçek cihazda ilk açılışta kamera izni istenir. `NSCameraUsageDescription`
 
 ```
 Inamorata/
-├── App/                  # Uygulama girişi, kök yönlendirme, AppModel, sekmeler
-├── DesignSystem/         # Tema, tipografi, bileşenler, alanlar, görsel yükleyici
-├── Models/               # Product, CartLine, Order, UserProfile
-├── Services/             # AuthStore, CartStore, WishlistStore, OrderStore, katalog
+├── App/                  # Giriş, kök yönlendirme, AppModel, sekmeler
+├── DesignSystem/         # Tema, marka, bileşenler, alanlar, görsel boru hattı
+├── Models/               # Product, Collection, Review, Filter, CartLine, Order, User
+├── Services/             # Auth, Cart, Wishlist, Orders, Reviews, RecentlyViewed, Catalog
 ├── Features/
 │   ├── Auth/             # Giriş / kayıt / misafir
-│   ├── Home/             # Vitrin, kategori rafı, yeni gelenler, ürün kartları
-│   ├── Search/           # Canlı arama, filtre, sıralama
-│   ├── Product/          # Galeri, beden, adet, AR girişi, sabit satın alma çubuğu
-│   ├── Cart/             # Sepet, kargo eşiği, özet
+│   ├── Home/             # Vitrin, koleksiyonlar, yeni gelenler, son bakılanlar
+│   ├── Search/           # Arama, sıralama, filtre sayfası
+│   ├── Product/          # Galeri, beden, yorumlar, beden rehberi, AR, ilgili ürünler
+│   ├── Cart/             # Sepet, indirim kodu, kargo eşiği, özet
 │   ├── Checkout/         # Adres + kart doğrulama, demo ödeme, başarı ekranı
-│   ├── Profile/          # Profil, siparişler, favoriler, hesap, hakkında
+│   ├── Profile/          # Profil, siparişler, sipariş takibi, favoriler, hesap
 │   └── AR/               # SceneKit vitrin, jestler, simülatör önizlemesi
-└── Resources/            # Varlık kataloğu, marka logosu, uygulama ikonu
+└── Resources/            # Varlık kataloğu, marka assets, gizlilik manifesti
 ```
 
-- **Durum yönetimi:** iOS 17 `@Observable` + environment enjeksiyonu.
-- **Kalıcılık:** `UserDefaults` üzerinde JSON (sepet, favoriler, siparişler, oturum, kullanıcılar).
-- **Görseller:** özel `ImageLoader` (NSCache + URLCache) ve `RemoteImage` bileşeni.
-- **Testler:** `InamorataTests` — sepet kuralları ve kimlik doğrulama akışları.
+- **Durum yönetimi:** `@Observable` sınıflar + environment.
+- **Servisler:** protokol tabanlı `CatalogService`; Firebase'e geçiş için hazır.
+- **Görseller:** `ImageLoader` actor'ü; NSCache + URLCache + in-flight dedupe.
+- **Testler:** 30 birim testi + 1 uçtan uca UI testi.
 
 ### Firebase'e geçiş
 
-Veri katmanı protokol tabanlıdır:
-
-- `CatalogService` → Firestore ürün koleksiyonunu okuyan bir uygulama yazın.
-- `AuthStore` → Firebase Auth ile aynı genel API'yi koruyan bir servis.
-- `AppModel` başlatıcısı zaten katalog enjeksiyonuna açık.
-
-Ayrıntılı adımlar: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+`CatalogService` ve `AuthStore` arayüzleri, Firestore/Firebase Auth adaptörleri için
+hazır. Ayrıntılı adımlar: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ---
 
@@ -118,14 +152,26 @@ xcodebuild test \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
 
+- **Birim testleri:** auth, sepet, indirim kodu, filtreler, yorumlar, son görüntülenenler,
+  sipariş durumu ve sipariş oluşturma.
+- **UI testi:** giriş → koleksiyon → arama → filtre → ürün → yorumlar → AR → sepet →
+  indirim → ödeme → sipariş → sipariş detayı → yeniden sipariş.
+
+Marka varlıklarını yeniden üretmek için:
+
+```bash
+swift scripts/generate-brand-assets.swift
+```
+
 ---
 
 ## Sürüm geçmişi
 
-- **v2.0 (2026)** — sıfırdan SwiftUI yeniden yazımı; yeni tasarım sistemi, çalışan
+- **v3.0 (2026)** — yeni marka kimliği ve açılış ekranı, editoryal koleksiyonlar, yorumlar,
+  filtreler, indirim kodları, sipariş takibi/yeniden sipariş, görsel boru hattı, CI.
+- **v2.0 (2026)** — sıfırdan SwiftUI yeniden yazımı; koyu tasarım sistemi, çalışan
   auth/sepet/ödeme akışları, AR vitrin, testler.
 - **v1.0 (2024)** — ilk bitirme projesi (SwiftUI + Firebase, prototip).
-  Eski sürüm `main` dalında ve git geçmişinde korunuyor.
 
 ---
 
@@ -133,4 +179,5 @@ xcodebuild test \
 
 Tasarım ve geliştirme: **Batuhan Küçükaydın**.
 Ürün görselleri demo amaçlı Unsplash'ten hotlink edilir; ticari kullanımdan önce
-lisansların doğrulanması gerekir. Marka logosu ve uygulama ikonu proje sahibine aittir.
+lisansların doğrulanması gerekir. Marka işareti, wordmark ve uygulama ikonu proje
+sahibine aittir.

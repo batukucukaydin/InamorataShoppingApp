@@ -180,7 +180,7 @@ struct ProfileView: View {
             Button {
                 showAbout = true
             } label: {
-                menuRow(symbol: "info.circle", title: "Inamorata Hakkında", detail: "v2.0")
+                menuRow(symbol: "info.circle", title: "Inamorata Hakkında", detail: "v3.0")
             }
             .buttonStyle(.plain)
         }
@@ -256,10 +256,13 @@ struct ProfileView: View {
 
     private var footer: some View {
         VStack(spacing: 8) {
-            Wordmark(height: 18)
-                .opacity(0.35)
+            HStack(spacing: 7) {
+                BrandMark(size: 17)
+                Wordmark(height: 13)
+            }
+            .opacity(0.4)
 
-            Text("INAMORATA v2.0 · İSTANBUL")
+            Text("INAMORATA v3.0 · İSTANBUL")
                 .font(.overline(7))
                 .tracking(1.8)
                 .foregroundStyle(Theme.textTertiary)

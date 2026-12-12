@@ -4,8 +4,11 @@ enum PersistenceKey {
     static let users = "inamorata.users.v2"
     static let session = "inamorata.session.v2"
     static let cart = "inamorata.cart.v2"
+    static let promo = "inamorata.promo.v3"
     static let wishlist = "inamorata.wishlist.v2"
     static let orders = "inamorata.orders.v2"
+    static let reviews = "inamorata.reviews.v3"
+    static let recentlyViewed = "inamorata.recentlyViewed.v3"
 }
 
 enum Persistence {

@@ -3,6 +3,9 @@ import SwiftUI
 struct CartView: View {
     @Environment(AppModel.self) private var app
     @State private var showCheckout = false
+    @State private var promoInput = ""
+    @State private var promoError: String?
+    @FocusState private var promoFocused: Bool
 
     var body: some View {
         NavigationStack {
@@ -29,6 +32,7 @@ struct CartView: View {
                                 }
                             }
 
+                            promoSection
                             shippingProgress
                             summary
                             assuranceNote
@@ -112,10 +116,124 @@ struct CartView: View {
         }
     }
 
+    @ViewBuilder
+    private var promoSection: some View {
+        SurfaceCard {
+            if let code = app.cart.promoCode {
+                HStack(spacing: 12) {
+                    ZStack {
+                        Circle()
+                            .fill(Theme.champagne.opacity(0.12))
+                            .frame(width: 36, height: 36)
+
+                        Image(systemName: "tag.fill")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(Theme.champagne)
+                    }
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("İNDİRİM KODU")
+                            .font(.overline(7))
+                            .tracking(1.4)
+                            .foregroundStyle(Theme.textTertiary)
+
+                        Text(code)
+                            .font(.sans(13, weight: .semibold))
+                            .foregroundStyle(Theme.champagne)
+                    }
+
+                    Spacer()
+
+                    Text("−\(Formatters.price(app.cart.discount))")
+                        .font(.sans(13, weight: .semibold))
+                        .foregroundStyle(Theme.success)
+
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            app.cart.clearPromo()
+                            promoError = nil
+                        }
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(Theme.textTertiary)
+                            .frame(width: 26, height: 26)
+                            .background(Circle().fill(Theme.surfaceRaised))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("İndirim kodunu kaldır")
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "tag")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(Theme.champagne)
+
+                        Text("İndirim kodunuz var mı?")
+                            .font(.sans(12, weight: .medium))
+                            .foregroundStyle(Theme.textSecondary)
+
+                        Spacer()
+                    }
+
+                    HStack(spacing: 8) {
+                        TextField("İndirim kodu", text: $promoInput)
+                            .font(.sans(13))
+                            .foregroundStyle(Theme.textPrimary)
+                            .textInputAutocapitalization(.characters)
+                            .autocorrectionDisabled()
+                            .submitLabel(.done)
+                            .focused($promoFocused)
+                            .onSubmit(applyPromo)
+                            .padding(.horizontal, 12)
+                            .frame(height: 44)
+                            .background {
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .fill(Theme.surfaceRaised)
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                            .stroke(promoFocused ? Theme.champagne.opacity(0.5) : Theme.hairline, lineWidth: 1)
+                                    }
+                            }
+                            .accessibilityIdentifier("promoField")
+
+                        Button("Uygula", action: applyPromo)
+                            .font(.sans(12, weight: .semibold))
+                            .foregroundStyle(Theme.backgroundDeep)
+                            .padding(.horizontal, 16)
+                            .frame(height: 44)
+                            .background(Capsule().fill(Theme.champagne))
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("promoApplyButton")
+                    }
+
+                    if let promoError {
+                        Text(promoError)
+                            .font(.sans(10))
+                            .foregroundStyle(Theme.danger)
+                    }
+
+                    Text("İpucu: \(CartStore.samplePromoCode) ile %10 indirim")
+                        .font(.sans(9))
+                        .foregroundStyle(Theme.textTertiary)
+                }
+            }
+        }
+    }
+
     private var summary: some View {
         SurfaceCard {
             VStack(spacing: 12) {
                 summaryRow(title: "Ara toplam", value: Formatters.price(app.cart.subtotal))
+
+                if app.cart.discount > 0 {
+                    summaryRow(
+                        title: "İndirim",
+                        value: "−\(Formatters.price(app.cart.discount))"
+                    )
+                }
+
                 summaryRow(
                     title: "Kargo",
                     value: app.cart.shipping == 0 ? "Ücretsiz" : Formatters.price(app.cart.shipping)
@@ -159,6 +277,22 @@ struct CartView: View {
                 .foregroundStyle(Theme.textTertiary)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func applyPromo() {
+        if app.cart.applyPromo(promoInput) {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                promoInput = ""
+                promoError = nil
+            }
+
+            promoFocused = false
+            app.showToast("\(app.cart.promoCode ?? "") uygulandı", symbol: "tag.fill")
+        } else {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                promoError = "Geçerli bir indirim kodu girin."
+            }
+        }
     }
 
     private var checkoutBar: some View {

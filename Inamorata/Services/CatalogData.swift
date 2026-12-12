@@ -268,4 +268,40 @@ enum CatalogData {
             isFeatured: false
         )
     ]
+
+    static let collections: [EditorialCollection] = [
+
+        EditorialCollection(
+            id: "winter-atelier",
+            title: "Kış Atölyesi",
+            subtitle: "Ağır kumaşlar, sıcak tonlar",
+            note: "Uzun akşamlar, sıcak ışıklar ve teni saran kumaşlar. Kışın ritmine eşlik eden parçaları bir araya getirdik; her biri bir diğerini tamamlayacak şekilde seçildi.",
+            imageURLs: [
+                unsplash("photo-1539533018447-63fcce2678e3")
+            ],
+            productIDs: ["aurora-coat", "meridian-watch", "atelier-lamp", "nuit-parfum"]
+        ),
+
+        EditorialCollection(
+            id: "midnight",
+            title: "Gece Yarısı",
+            subtitle: "Karanlıkta parlayan detaylar",
+            note: "Gece yarısının sakinliği için derin notalar, mat dokular ve loş ışıkta parlayan küçük detaylar. Gündüzden geceye geçen bir gardırop.",
+            imageURLs: [
+                unsplash("photo-1541643600914-78b084683601")
+            ],
+            productIDs: ["nuit-parfum", "eclipse-glasses", "nocturne-headphones", "atelier-bag"]
+        ),
+
+        EditorialCollection(
+            id: "quiet-home",
+            title: "Sakin Ev",
+            subtitle: "Doğal ahşap, yumuşak kadife",
+            note: "Evin sessiz köşeleri için doğal ahşap, yumuşak kadife ve sıcak ışıkla kurulmuş bir denge. Acele etmeden, kendi ritminde yaşayan parçalar.",
+            imageURLs: [
+                unsplash("photo-1493663284031-b7e3aefcae8e")
+            ],
+            productIDs: ["luna-sofa", "sculpt-chair", "oak-table", "atelier-lamp"]
+        )
+    ]
 }

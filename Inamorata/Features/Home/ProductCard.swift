@@ -4,6 +4,10 @@ struct ProductCard: View {
     let product: Product
     @Environment(AppModel.self) private var app
 
+    private var reviewSummary: ReviewSummary {
+        app.reviews.summary(for: product.id)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             ZStack(alignment: .topTrailing) {
@@ -32,6 +36,12 @@ struct ProductCard: View {
                         .padding(.horizontal, 9)
                         .padding(.vertical, 5)
                         .background(Capsule().fill(Theme.champagne))
+                        .padding(9)
+                }
+            }
+            .overlay(alignment: .bottomLeading) {
+                if reviewSummary.count > 0 {
+                    RatingBadge(summary: reviewSummary)
                         .padding(9)
                 }
             }
@@ -79,6 +89,10 @@ struct NewArrivalCard: View {
     let product: Product
     @Environment(AppModel.self) private var app
 
+    private var reviewSummary: ReviewSummary {
+        app.reviews.summary(for: product.id)
+    }
+
     var body: some View {
         ZStack(alignment: .topTrailing) {
             NavigationLink(value: product) {
@@ -101,11 +115,18 @@ struct NewArrivalCard: View {
                                 .font(.display(25, weight: .medium))
                                 .foregroundStyle(Theme.textPrimary)
                                 .lineLimit(1)
-                            PriceLabel(
-                                price: product.price,
-                                oldPrice: product.originalPrice,
-                                size: 12
-                            )
+
+                            HStack(spacing: 8) {
+                                PriceLabel(
+                                    price: product.price,
+                                    oldPrice: product.originalPrice,
+                                    size: 12
+                                )
+
+                                if reviewSummary.count > 0 {
+                                    RatingBadge(summary: reviewSummary)
+                                }
+                            }
                         }
                         .padding(20)
                     }

@@ -1,19 +1,7 @@
 import SwiftUI
 import UIKit
 
-// MARK: - Marka
-
-struct Wordmark: View {
-    var height: CGFloat = 26
-
-    var body: some View {
-        Image("Logo")
-            .resizable()
-            .scaledToFit()
-            .frame(height: height)
-            .accessibilityLabel("Inamorata")
-    }
-}
+// MARK: - Etiketler
 
 struct OverlineLabel: View {
     let text: String

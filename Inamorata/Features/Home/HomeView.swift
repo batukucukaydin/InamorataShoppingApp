@@ -14,8 +14,11 @@ struct HomeView: View {
                         header
                         hero
                         categoryRail
+                        collectionsRail
                         newArrivals
+                        recentlyViewedSection
                         catalogue
+                        quote
                         footer
                     }
                     .padding(.top, 6)
@@ -25,14 +28,16 @@ struct HomeView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .withProductDestination()
+            .withCollectionDestination()
         }
     }
 
     // MARK: - Üst bar
 
     private var header: some View {
-        HStack {
-            Wordmark(height: 27)
+        HStack(spacing: 10) {
+            BrandMark(size: 30)
+            Wordmark(height: 17)
 
             Spacer()
 
@@ -181,6 +186,27 @@ struct HomeView: View {
         }
     }
 
+    // MARK: - Editoryal seçkiler
+
+    private var collectionsRail: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            SectionHeader(
+                overline: "Seçkiler",
+                title: "Editoryal"
+            )
+            .padding(.horizontal, Theme.Space.page)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 14) {
+                    ForEach(app.collections) { collection in
+                        CollectionCard(collection: collection)
+                    }
+                }
+                .padding(.horizontal, Theme.Space.page)
+            }
+        }
+    }
+
     // MARK: - Yeni gelenler
 
     private var newArrivals: some View {
@@ -200,6 +226,30 @@ struct HomeView: View {
                     }
                 }
                 .padding(.horizontal, Theme.Space.page)
+            }
+        }
+    }
+
+    // MARK: - Son baktıklarınız
+
+    @ViewBuilder
+    private var recentlyViewedSection: some View {
+        if !app.recentlyViewedProducts.isEmpty {
+            VStack(alignment: .leading, spacing: 16) {
+                SectionHeader(
+                    overline: "Sizin İçin",
+                    title: "Son Baktıklarınız"
+                )
+                .padding(.horizontal, Theme.Space.page)
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(app.recentlyViewedProducts) { product in
+                            CompactProductCard(product: product)
+                        }
+                    }
+                    .padding(.horizontal, Theme.Space.page)
+                }
             }
         }
     }
@@ -233,6 +283,31 @@ struct HomeView: View {
     private var filteredProducts: [Product] {
         guard let selectedCategory else { return app.products }
         return app.products.filter { $0.category == selectedCategory }
+    }
+
+    // MARK: - Editoryal alıntı
+
+    private var quote: some View {
+        VStack(spacing: 16) {
+            Hairline()
+                .padding(.horizontal, 70)
+                .padding(.bottom, 8)
+
+            BrandMark(size: 28)
+
+            Text("“Zarafet, azın sanatıdır.”")
+                .font(.display(26, weight: .medium))
+                .italic()
+                .foregroundStyle(Theme.textPrimary)
+                .multilineTextAlignment(.center)
+
+            Text("INAMORATA ATELIER")
+                .font(.overline(7))
+                .tracking(2.8)
+                .foregroundStyle(Theme.textTertiary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 18)
     }
 
     // MARK: - Alt imza

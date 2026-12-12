@@ -14,7 +14,7 @@ struct AboutView: View {
                         GlassIconButton(symbol: "xmark") { dismiss() }
                     }
 
-                    Wordmark(height: 34)
+                    BrandLockup(markSize: 58, wordmarkHeight: 25)
                         .padding(.top, 4)
 
                     VStack(spacing: 10) {
@@ -68,7 +68,7 @@ struct AboutView: View {
                     }
 
                     VStack(spacing: 6) {
-                        Text("SÜRÜM 2.0 (DEMO)")
+                        Text("SÜRÜM 3.0 (DEMO)")
                             .font(.overline(8))
                             .tracking(2)
                             .foregroundStyle(Theme.champagne)

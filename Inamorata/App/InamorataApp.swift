@@ -11,8 +11,11 @@ struct InamorataApp: App {
                 PersistenceKey.users,
                 PersistenceKey.session,
                 PersistenceKey.cart,
+                PersistenceKey.promo,
                 PersistenceKey.wishlist,
-                PersistenceKey.orders
+                PersistenceKey.orders,
+                PersistenceKey.reviews,
+                PersistenceKey.recentlyViewed
             ].forEach { defaults.removeObject(forKey: $0) }
         }
 

@@ -19,10 +19,14 @@ struct ToastMessage: Identifiable, Equatable {
 @Observable
 final class AppModel {
     var products: [Product]
+    var collections: [EditorialCollection]
+
     let auth: AuthStore
     let cart: CartStore
     let wishlist: WishlistStore
     let orders: OrderStore
+    let reviews: ReviewStore
+    let recentlyViewed: RecentlyViewedStore
 
     var selectedTab: AppTab = .home
     var toast: ToastMessage?
@@ -31,10 +35,13 @@ final class AppModel {
 
     init(catalog: any CatalogService = DemoCatalogService()) {
         products = catalog.products
+        collections = catalog.collections
         auth = AuthStore()
         cart = CartStore()
         wishlist = WishlistStore()
         orders = OrderStore()
+        reviews = ReviewStore()
+        recentlyViewed = RecentlyViewedStore()
     }
 
     // MARK: - Katalog
@@ -51,8 +58,24 @@ final class AppModel {
         products.first { $0.id == id }
     }
 
+    func products(in collection: EditorialCollection) -> [Product] {
+        collection.productIDs.compactMap(product(withID:))
+    }
+
     func wishlistedProducts() -> [Product] {
         wishlist.productIDs.compactMap(product(withID:))
+    }
+
+    var recentlyViewedProducts: [Product] {
+        recentlyViewed.productIDs.compactMap(product(withID:))
+    }
+
+    func markViewed(_ product: Product) {
+        recentlyViewed.mark(product.id)
+    }
+
+    func ratingSummary(for product: Product) -> ReviewSummary {
+        reviews.summary(for: product.id)
     }
 
     // MARK: - Aksiyonlar
@@ -71,13 +94,24 @@ final class AppModel {
         )
     }
 
+    func reorder(_ order: Order) {
+        for line in order.lines {
+            cart.add(line.product, size: line.size, quantity: line.quantity)
+        }
+
+        showToast("\(order.itemCount) parça sepete eklendi", symbol: "arrow.clockwise")
+        selectedTab = .cart
+    }
+
     func completeCheckout(address: ShippingAddress, cardLast4: String) -> Order {
         let order = orders.place(
             lines: cart.lines,
             subtotal: cart.subtotal,
+            discount: cart.discount,
             shipping: cart.shipping,
             address: address,
-            cardLast4: cardLast4
+            cardLast4: cardLast4,
+            promoCode: cart.promoCode
         )
         cart.clear()
         return order

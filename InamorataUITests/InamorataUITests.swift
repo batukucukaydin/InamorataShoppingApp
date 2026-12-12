@@ -6,7 +6,7 @@ final class InamorataUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-reset-state", "-hide-status-bar"]
+        app.launchArguments = ["-reset-state", "-hide-status-bar", "-skip-splash"]
         app.launch()
     }
 
@@ -23,16 +23,42 @@ final class InamorataUITests: XCTestCase {
         sleep(2)
         capture("02-home")
 
+        // 2b — Editoryal koleksiyon
+        let collectionCard = app.buttons["collection-winter-atelier"]
+        scrollUntilVisible(collectionCard)
+
+        if collectionCard.isHittable {
+            collectionCard.tap()
+        } else {
+            app.staticTexts["Kış Atölyesi"].firstMatch.tap()
+        }
+
+        XCTAssertTrue(app.staticTexts["EDİTORYAL SEÇKİ"].waitForExistence(timeout: 10))
+        sleep(2)
+        capture("02b-collection")
+        app.buttons["Geri"].firstMatch.tap()
+        sleep(1)
+
         // 3 — Keşfet
         app.tabBars.buttons["Keşfet"].tap()
 
         let searchField = app.textFields["Ürün, kategori veya parça ara"]
         XCTAssertTrue(searchField.waitForExistence(timeout: 10))
         searchField.tap()
-        searchField.typeText("Palto")
+        searchField.typeText("Aurora")
         searchField.typeText("\n")
         sleep(1)
         capture("03-search")
+
+        // 3b — Filtreler
+        let filterButton = app.buttons["filterButton"]
+        XCTAssertTrue(filterButton.waitForExistence(timeout: 5))
+        filterButton.tap()
+        XCTAssertTrue(app.staticTexts["Filtreler"].waitForExistence(timeout: 5))
+        sleep(1)
+        capture("03b-filters")
+        app.buttons["Kapat"].firstMatch.tap()
+        sleep(1)
 
         // 4 — Ürün detayı
         app.tabBars.buttons["Atölye"].tap()
@@ -59,6 +85,12 @@ final class InamorataUITests: XCTestCase {
         XCTAssertTrue(closeAR.waitForExistence(timeout: 5))
         closeAR.tap()
 
+        // 4b — Değerlendirmeler
+        let writeReview = app.buttons["Yorum Yaz"]
+        scrollUntilVisible(writeReview)
+        sleep(1)
+        capture("04b-reviews")
+
         // 6 — Sepet
         XCTAssertTrue(addToCart.waitForExistence(timeout: 10))
         addToCart.tap()
@@ -75,6 +107,18 @@ final class InamorataUITests: XCTestCase {
         XCTAssertTrue(checkoutButton.waitForExistence(timeout: 10))
         sleep(1)
         capture("06-cart")
+
+        // 6b — İndirim kodu
+        let promoField = app.textFields["İndirim kodu"]
+        scrollUntilVisible(promoField)
+        promoField.tap()
+        promoField.typeText("INAMORATA10")
+
+        let applyPromo = app.buttons["promoApplyButton"]
+        XCTAssertTrue(applyPromo.waitForExistence(timeout: 5))
+        applyPromo.tap()
+        sleep(3)
+        capture("06b-cart-promo")
 
         checkoutButton.tap()
 
@@ -124,6 +168,26 @@ final class InamorataUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["HAZIRLANIYOR"].waitForExistence(timeout: 10))
         sleep(2)
         capture("10-orders")
+
+        // 11 — Sipariş detayı
+        let orderCard = app.buttons["orderCard"].firstMatch
+
+        if orderCard.waitForExistence(timeout: 5) {
+            orderCard.tap()
+        } else {
+            app.staticTexts["Aurora Bomber"].firstMatch.tap()
+        }
+
+        XCTAssertTrue(app.staticTexts["SİPARİŞ DETAYI"].waitForExistence(timeout: 10))
+        sleep(1)
+        capture("11-order-detail")
+
+        // 12 — Yeniden sipariş
+        let reorderButton = app.buttons["reorderButton"]
+        scrollUntilVisible(reorderButton)
+        reorderButton.tap()
+
+        XCTAssertTrue(app.buttons["goToCheckoutButton"].waitForExistence(timeout: 10))
     }
 
     // MARK: - Yardımcılar

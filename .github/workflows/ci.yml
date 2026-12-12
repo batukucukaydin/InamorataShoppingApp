@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main, v2, v3]
+  pull_request:
+
+jobs:
+  unit-tests:
+    name: Birim testleri
+    runs-on: macos-15
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: XcodeGen kur
+        run: brew install xcodegen
+
+      - name: Projeyi üret
+        run: xcodegen generate
+
+      - name: Testleri çalıştır
+        run: |
+          xcodebuild test \
+            -project Inamorata.xcodeproj \
+            -scheme Inamorata \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -only-testing:InamorataTests \
+            CODE_SIGNING_ALLOWED=NO

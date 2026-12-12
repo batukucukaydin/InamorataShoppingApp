@@ -20,19 +20,25 @@ final class OrderStore {
     func place(
         lines: [CartLine],
         subtotal: Int,
+        discount: Int,
         shipping: Int,
         address: ShippingAddress,
-        cardLast4: String
+        cardLast4: String,
+        promoCode: String?
     ) -> Order {
+        let total = max(0, subtotal - discount) + shipping
+
         let order = Order(
             id: Self.makeOrderID(),
             date: Date(),
             lines: lines,
             subtotal: subtotal,
+            discount: discount,
             shipping: shipping,
-            total: subtotal + shipping,
+            total: total,
             address: address,
-            cardLast4: cardLast4
+            cardLast4: cardLast4,
+            promoCode: promoCode
         )
 
         orders.insert(order, at: 0)

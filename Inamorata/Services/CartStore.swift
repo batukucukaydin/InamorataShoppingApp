@@ -4,6 +4,14 @@ import Foundation
 @Observable
 final class CartStore {
     private(set) var lines: [CartLine] = []
+    private(set) var promoCode: String?
+
+    static let samplePromoCode = "INAMORATA10"
+
+    private static let promoCodes: [String: Double] = [
+        "INAMORATA10": 0.10,
+        "ATELIER20": 0.20
+    ]
 
     private let defaults: UserDefaults?
     private let freeShippingThreshold = 2_500
@@ -15,6 +23,11 @@ final class CartStore {
         if let defaults,
            let stored = Persistence.load([CartLine].self, forKey: PersistenceKey.cart, defaults: defaults) {
             lines = stored
+            promoCode = defaults.string(forKey: PersistenceKey.promo)
+        }
+
+        if lines.isEmpty {
+            promoCode = nil
         }
     }
 
@@ -30,8 +43,18 @@ final class CartStore {
         lines.isEmpty || subtotal >= freeShippingThreshold ? 0 : shippingFee
     }
 
+    var promoRate: Double {
+        guard let promoCode else { return 0 }
+        return Self.promoCodes[promoCode] ?? 0
+    }
+
+    var discount: Int {
+        guard subtotal > 0, promoRate > 0 else { return 0 }
+        return min(subtotal, Int((Double(subtotal) * promoRate).rounded()))
+    }
+
     var total: Int {
-        subtotal + shipping
+        max(0, subtotal - discount) + shipping
     }
 
     var freeShippingRemaining: Int {
@@ -71,21 +94,58 @@ final class CartStore {
             lines[index].quantity = quantity
         }
 
+        if lines.isEmpty {
+            promoCode = nil
+        }
+
         persist()
     }
 
     func remove(_ line: CartLine) {
         lines.removeAll { $0.id == line.id }
+
+        if lines.isEmpty {
+            promoCode = nil
+        }
+
         persist()
     }
 
     func clear() {
         lines.removeAll()
+        promoCode = nil
+        persist()
+    }
+
+    @discardableResult
+    func applyPromo(_ rawCode: String) -> Bool {
+        let code = rawCode
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .uppercased()
+
+        guard !lines.isEmpty, Self.promoCodes[code] != nil else {
+            return false
+        }
+
+        promoCode = code
+        persist()
+        return true
+    }
+
+    func clearPromo() {
+        promoCode = nil
         persist()
     }
 
     private func persist() {
         guard let defaults else { return }
+
         Persistence.save(lines, forKey: PersistenceKey.cart, defaults: defaults)
+
+        if let promoCode {
+            defaults.set(promoCode, forKey: PersistenceKey.promo)
+        } else {
+            defaults.removeObject(forKey: PersistenceKey.promo)
+        }
     }
 }
